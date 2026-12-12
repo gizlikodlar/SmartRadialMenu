@@ -16,7 +16,7 @@ namespace SmartRadialMenu;
 
 public sealed class RadialMod : MelonMod
 {
-    internal const string Version = "1.0.0";
+    internal const string Version = "1.0.1";
     internal static RadialMod Instance { get; private set; }
     private RadialEditor editor;
 
@@ -440,20 +440,14 @@ internal sealed class RadialEditor
 
     private static Dictionary<string, GearItem> GetCandidates(Panel_ActionsRadial instance, Menu menu, GearList vanilla = null)
     {
-        var items = new Dictionary<string, GearItem>(StringComparer.Ordinal);
-        switch (menu)
+        GearList source = vanilla ?? (menu switch
         {
-            case Menu.Food:
-                AddCandidates(items, vanilla ?? instance.GetFoodItemsInInventory());
-                AddCandidates(items, instance.GetDrinkItemsInInventory());
-                break;
-            case Menu.Drink:
-                AddCandidates(items, vanilla ?? instance.GetDrinkItemsInInventory());
-                break;
-            case Menu.Medical:
-                AddCandidates(items, vanilla ?? instance.GetFirstAidItemsInInventory());
-                break;
-        }
+            Menu.Food => instance.GetFoodItemsInInventory(),
+            Menu.Drink => instance.GetDrinkItemsInInventory(),
+            _ => instance.GetFirstAidItemsInInventory()
+        });
+        var items = new Dictionary<string, GearItem>(StringComparer.Ordinal);
+        AddCandidates(items, source);
         return items;
     }
 

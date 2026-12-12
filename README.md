@@ -13,7 +13,7 @@ Reach more of your food, drinks, and medical supplies from The Long Dark’s rad
 3. Keep holding the radial key and move your mouse to another slot to customize it. Your previous choice is kept as soon as you move on.
 4. Release the radial key to keep your selections, or left-click to save and use the item under the pointer through the game’s regular interaction.
 
-Food slots can include drinks. Empty slots and menus without a hidden alternative follow the game’s regular behavior. Saved choices return to the same slots when the menu is full and the items are available. Survival preferences are stored per career under `UserData/SmartRadialMenu`.
+Food, Drink, and First Aid draw from their own game-provided inventory lists. Scroll through beverages and water in Drink. First Aid follows the game’s classification, which includes medicinal teas. Empty slots and menus without a hidden alternative follow the game’s regular behavior. Saved choices return to the same slots when the menu is full and the items are available. Survival preferences are stored per career under `UserData/SmartRadialMenu`.
 
 ## Installation
 
