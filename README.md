@@ -1,10 +1,16 @@
 # Smart Radial Menu
 
-[![Latest release](https://img.shields.io/github/v/release/gizlikodlar/SmartRadialMenu?label=Stable)](https://github.com/gizlikodlar/SmartRadialMenu/releases/latest)
+[![Version](https://img.shields.io/github/v/release/gizlikodlar/SmartRadialMenu?style=flat&label=Version&labelColor=41454a&color=28679b)](https://github.com/gizlikodlar/SmartRadialMenu/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/gizlikodlar/SmartRadialMenu/SmartRadialMenu.dll?label=Total%20Downloads&displayAssetName=false&color=18743a)](https://github.com/gizlikodlar/SmartRadialMenu/releases)
+[![Latest Downloads](https://img.shields.io/github/downloads/gizlikodlar/SmartRadialMenu/latest/SmartRadialMenu.dll?label=Latest%20Downloads&displayAssetName=false&color=28679b)](https://github.com/gizlikodlar/SmartRadialMenu/releases/latest)
+[![Stars](https://img.shields.io/github/stars/gizlikodlar/SmartRadialMenu.svg?style=flat&label=Stars&labelColor=41454a&color=925c00)](https://github.com/gizlikodlar/SmartRadialMenu/stargazers)
+[![Watchers](https://img.shields.io/github/watchers/gizlikodlar/SmartRadialMenu.svg?style=flat&label=Watchers&labelColor=41454a&color=6741a6)](https://github.com/gizlikodlar/SmartRadialMenu/watchers)
 
 **More choices. Less inventory.**
 
 Reach more of your food, drinks, and medical supplies from The Long Dark’s radial menu. Scroll over a slot to swap what it shows, then use the item from the same menu. The game’s original icons, item details, and layout are used throughout.
+
+[![Download Latest Release — Stable](https://img.shields.io/badge/Download%20Latest%20Release-Stable-18743a?style=flat&labelColor=41454a)](https://github.com/gizlikodlar/SmartRadialMenu/releases/latest)
 
 ## How to use
 
