@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>SmartRadialMenu</AssemblyName>
+    <Version>1.0.0</Version>
+    <FileVersion>$(Version).0</FileVersion>
+    <AssemblyVersion>$(Version).0</AssemblyVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GameDir Condition="'$(GameDir)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps\common\TheLongDark</GameDir>
+    <Optimize Condition="'$(Configuration)' == 'Release'">true</Optimize>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\*.cs" />
+    <LoaderReference Include="MelonLoader;0Harmony;Il2CppInterop.Runtime" />
+    <GameReference Include="Assembly-CSharp;Il2Cppmscorlib;Il2CppTLD.IntBackedUnit;UnityEngine.CoreModule;UnityEngine.InputLegacyModule" />
+    <Reference Include="@(LoaderReference->'$(GameDir)\MelonLoader\net6\%(Identity).dll')" Private="false" />
+    <Reference Include="@(GameReference->'$(GameDir)\MelonLoader\Il2CppAssemblies\%(Identity).dll')" Private="false" />
+  </ItemGroup>
+</Project>
