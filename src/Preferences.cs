@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
@@ -32,17 +32,7 @@ internal sealed class Preferences
 
     internal void Set(Menu menu, int slot, string choice)
     {
-        var slots = Get(menu);
-        // Moving a type to a new slot supersedes its earlier saved position.
-        int previous = -1;
-        foreach (var pair in slots)
-        {
-            if (pair.Key != slot && pair.Value == choice)
-                previous = pair.Key;
-        }
-        if (previous >= 0)
-            slots.Remove(previous);
-        slots[slot] = choice;
+        Get(menu)[slot] = choice;
 
         string key = GetSaveKey();
         if (key == null)

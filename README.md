@@ -15,11 +15,11 @@ Reach more of your food, drinks, and medical supplies from The Long Dark’s rad
 ## How to use
 
 1. Hold **Space**, or your assigned radial menu key, and open **Food**, **Drink**, or **First Aid**.
-2. If every item slot is occupied and a compatible alternative is available, hover over a slot and scroll in either direction. The list wraps and includes the slot’s starting item. Items already displayed in other slots are excluded.
+2. Hover over any filled slot and scroll in either direction to cycle through the eligible items for that category. Each slot scrolls independently, and several slots can show the same item type. The list wraps back to the starting item.
 3. Keep holding the radial key and move your mouse to another slot to customize it. Your previous choice is kept as soon as you move on.
 4. Release the radial key to keep your selections, or left-click to save and use the item under the pointer through the game’s regular interaction.
 
-Food, Drink, and First Aid draw from their own game-provided inventory lists. Scroll through beverages and water in Drink. First Aid follows the game’s classification, which includes medicinal teas. Empty slots and menus without a hidden alternative follow the game’s regular behavior. Saved choices return to the same slots when the menu is full and the items are available. Survival preferences are stored per career under `UserData/SmartRadialMenu`.
+Food, Drink, and First Aid draw from their own game-provided inventory lists. Scroll through beverages and water in Drink. First Aid follows the game’s classification, which includes medicinal teas. Empty slots follow regular game behavior. Saved choices return to the same filled slots while the items are available. Survival preferences are stored per career under `UserData/SmartRadialMenu`.
 
 ## Installation
 

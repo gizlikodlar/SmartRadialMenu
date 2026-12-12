@@ -16,7 +16,7 @@ namespace SmartRadialMenu;
 
 public sealed class RadialMod : MelonMod
 {
-    internal const string Version = "1.0.1";
+    internal const string Version = "1.0.2";
     internal static RadialMod Instance { get; private set; }
     private RadialEditor editor;
 
@@ -143,24 +143,21 @@ internal sealed class RadialEditor
             panel = instance;
             menu = buildingMenu;
             actionForEmpty = noItems;
-            if (!TryGetFullLayout(instance, out var slots))
+            if (!TryGetItemArms(instance, out var slots))
                 return;
             var saved = preferences.Get(menu);
             if (saved.Count == 0)
                 return;
 
             var candidates = GetCandidates(instance, menu, vanilla);
-            var keys = new string[slots.Length];
-            var originals = new GearItem[slots.Length];
-            for (int i = 0; i < slots.Length; i++)
+            var keys = new string[slots.Length - 1];
+            var originals = new GearItem[keys.Length];
+            for (int i = 0; i < keys.Length; i++)
             {
-                originals[i] = slots[i].GetGearItem();
-                keys[i] = Key(originals[i]);
+                originals[i] = EditableGear(slots[i]);
+                keys[i] = originals[i] ? Key(originals[i]) : null;
             }
-            var fallback = new List<string>(candidates.Keys);
-            fallback.Sort(StringComparer.Ordinal);
-            fallback.InsertRange(0, keys);
-            var layout = SlotSelection.Restore(keys, saved, new HashSet<string>(candidates.Keys), fallback);
+            var layout = SlotSelection.Restore(keys, saved, new HashSet<string>(candidates.Keys));
             int changed = 0;
             try
             {
@@ -172,9 +169,9 @@ internal sealed class RadialEditor
             }
             catch
             {
-                for (int i = 0; i <= changed && i < slots.Length; i++)
+                for (int i = 0; i <= changed && i < keys.Length; i++)
                 {
-                    if (slots[i].GetGearItem() != originals[i])
+                    if (originals[i] && slots[i].GetGearItem() != originals[i])
                         SetItem(slots[i], originals[i]);
                 }
                 throw;
@@ -321,24 +318,21 @@ internal sealed class RadialEditor
 
     private bool UpdateTarget(int hover, Vector3 pointer)
     {
-        var arms = panel.m_RadialArms;
-        if (arms == null || hover < 0 || hover >= arms.Length - 1 || !arms[hover]
-            || !arms[hover].GetGearItem() || !RadialHitTest.ContainsPointer(arms[hover], pointer))
+        if (!TryGetItemArms(panel, out var arms) || hover < 0 || hover >= arms.Length - 1
+            || !arms[0] || !WithinRadialRim(arms[0].m_BG, pointer))
+            return false;
+        var original = EditableGear(arms[hover]);
+        if (!original)
             return false;
         if (edit?.Slot == hover)
             return true;
-        if (!TryGetFullLayout(panel, out var slots))
-            return false;
 
         Finish(commit: true);
-        var original = slots[hover].GetGearItem();
         var candidates = GetCandidates(panel, menu);
-        if (!candidates.ContainsKey(Key(original)))
+        var originalKey = Key(original);
+        if (!candidates.ContainsKey(originalKey))
             return false;
-        var visible = new string[slots.Length];
-        for (int i = 0; i < visible.Length; i++)
-            visible[i] = Key(slots[i].GetGearItem());
-        var cycle = SlotSelection.GetCycle(visible, hover, candidates.Keys);
+        var cycle = SlotSelection.GetCycle(originalKey, candidates.Keys);
         if (cycle.Count < 2)
             return false;
 
@@ -348,6 +342,34 @@ internal sealed class RadialEditor
         edit = new Edit { Slot = hover, Original = original, Choices = choices };
         BlockPlacement(panel);
         return true;
+    }
+
+    private static bool WithinRadialRim(UISprite topSegment, Vector3 pointer)
+    {
+        if (!topSegment)
+            return false;
+        var uiCamera = UICamera.FindCameraForLayer(topSegment.gameObject.layer);
+        if (!uiCamera || !uiCamera.cachedCamera)
+            return false;
+
+        // The game alone selects the sector. Its angular sectors extend beyond the visible ring.
+        // The top widget includes transparent padding. Measure the shared ring from its scaled bounds.
+        var camera = uiCamera.cachedCamera;
+        var bounds = topSegment.drawingDimensions;
+        var transform = topSegment.transform;
+        float top = Mathf.Max(
+            camera.WorldToScreenPoint(transform.TransformPoint(new Vector3(bounds.x, bounds.w))).y,
+            camera.WorldToScreenPoint(transform.TransformPoint(new Vector3(bounds.z, bounds.w))).y,
+            camera.WorldToScreenPoint(transform.TransformPoint(new Vector3(bounds.x, bounds.y))).y,
+            camera.WorldToScreenPoint(transform.TransformPoint(new Vector3(bounds.z, bounds.y))).y);
+        var center = new Vector2(Screen.width / 2, Screen.height / 2);
+        const float innerRingFraction = 0.20f;
+        const float outerRingFraction = 0.50f;
+        float extent = top - center.y;
+        float inner = extent * innerRingFraction;
+        float outer = extent * outerRingFraction;
+        float distanceSquared = ((Vector2)pointer - center).sqrMagnitude;
+        return extent > 0 && distanceSquared >= inner * inner && distanceSquared <= outer * outer;
     }
 
     private void Scroll(float wheel)
@@ -414,28 +436,23 @@ internal sealed class RadialEditor
     private static bool PanelActive(Panel_ActionsRadial instance) =>
         instance.IsEnabled() && instance.gameObject.activeInHierarchy && !instance.m_IsExiting && !instance.m_RadialDisabled;
 
-    private static bool TryGetFullLayout(Panel_ActionsRadial instance, out RadialMenuArm[] slots)
+    private static bool TryGetItemArms(Panel_ActionsRadial instance, out Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<RadialMenuArm> arms)
     {
-        slots = null;
-        var arms = instance.m_RadialArms;
+        arms = instance.m_RadialArms;
         var queue = instance.m_Queue;
-        if (arms == null || queue == null || queue.Count < 2)
+        if (arms == null || arms.Length < 2 || queue == null || queue.Count < 2)
             return false;
 
-        // ShowGearRadial reserves the final arm for Back when the submenu stack has a parent.
-        int usable = arms.Length - 1;
-        if (usable <= 0 || !arms[usable] || (!arms[usable].m_IsCenterButton && !arms[usable].IsBackButton()))
-            return false;
-        slots = new RadialMenuArm[usable];
-        for (int i = 0; i < usable; i++)
-        {
-            var arm = arms[i];
-            if (!arm || arm.m_IsCenterButton || arm.IsBackButton() || !arm.m_RadialArmEnabled
-                || arm.m_GearCallback == null || !Available(arm.GetGearItem()))
-                return false;
-            slots[i] = arm;
-        }
-        return true;
+        var back = arms[arms.Length - 1];
+        return back && (back.m_IsCenterButton || back.IsBackButton());
+    }
+
+    private static GearItem EditableGear(RadialMenuArm arm)
+    {
+        if (!arm || arm.m_IsCenterButton || arm.IsBackButton() || !arm.m_RadialArmEnabled || arm.m_GearCallback == null)
+            return null;
+        var item = arm.GetGearItem();
+        return Available(item) ? item : null;
     }
 
     private static Dictionary<string, GearItem> GetCandidates(Panel_ActionsRadial instance, Menu menu, GearList vanilla = null)
