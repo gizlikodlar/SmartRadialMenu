@@ -25,6 +25,8 @@ Reach more of your food, drinks, and medical supplies from The Long Dark’s rad
 
 Four pieces of cooked venison with different conditions share one slot. The number **4** beside its icon shows the total quantity.
 
+While hovering over a grouped slot, keep scrolling to cycle between individual pieces of the same item type. Each piece keeps its own condition and other item details. Select the piece you want to eat, then left-click to use it directly from the radial. Item types that are currently hidden are still offered first when scrolling toward yourself.
+
 ![Four cooked venison items grouped in one radial slot](docs/images/grouped-food.jpg)
 
 ### Split and regroup
