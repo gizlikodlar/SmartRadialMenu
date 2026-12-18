@@ -4,8 +4,8 @@ Smart Radial Menu 1.1.0 groups items of the same type in a single radial slot by
 
 - Scroll over filled or empty Food, Drink, and First Aid slots.
 - Split a group by moving an available physical item or stack unit into another slot.
-- Clear a slot by scrolling to the empty choice. Cleared slots are available for automatic grouping again when the radial reopens.
-- Keep manual selections across menu openings. Inventory changes update the available items and quantities.
+- Clear a slot by scrolling to the empty choice. Cleared slots are automatically populated with available items where possible when the radial reopens.
+- Keep manual selections across menu openings. Inventory changes update the available items and quantities. Left-click uses the item through the normal game interaction.
 - Prefer item types that are currently absent from the radial when scrolling toward the player.
 - Each physical item or stack unit is assigned at most once. Existing saved choices are restored within the available quantities.
 
