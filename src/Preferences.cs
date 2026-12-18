@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
@@ -32,7 +32,7 @@ internal sealed class Preferences
 
     internal void Set(Menu menu, int slot, string choice)
     {
-        Get(menu)[slot] = choice;
+        SlotSelection.SetSavedPreference(Get(menu), slot, choice);
 
         string key = GetSaveKey();
         if (key == null)

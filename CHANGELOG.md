@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Group identical item types automatically, including items with different conditions, and show their quantity using the native radial count label.
+- Allow scrolling in filled and empty slots and moving available physical items or stack units out of groups.
+- Include an empty choice in the scroll cycle so slots can be cleared temporarily and automatically populated again when the radial reopens.
+- Prefer item types that are currently absent from the radial when scrolling toward the player.
+- Reserve physical inventory identities and stack quantities independently of item names and condition.
+- Restore existing type-only preferences within available inventory quantities and preserve manual selections.
+
 ## 1.0.2
 
 - Each filled Food, Drink, and First Aid slot can scroll through the category’s eligible items independently.

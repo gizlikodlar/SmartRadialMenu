@@ -12,14 +12,41 @@ Reach more of your food, drinks, and medical supplies from The Long Dark’s rad
 
 [![Download Latest Release — Stable](https://img.shields.io/badge/Download%20Latest%20Release-Stable-18743a?style=flat&labelColor=41454a)](https://github.com/gizlikodlar/SmartRadialMenu/releases/latest)
 
+## Automatic grouping and manual slots
+
+- Items of the same type share one radial slot by default, even when their conditions differ. The existing count label shows the number of items or stack units in that slot.
+- Scroll over a filled or empty segment to move an available item into that slot. You can split a group across several slots when you have enough physical items.
+- Scroll toward yourself to browse item types that are not currently shown first, or scroll away from yourself to reach the empty choice first and return items to a group. Cleared slots are available for automatic grouping again when you reopen the radial.
+- Manual selections stay in their chosen slots while the items are available. The radial updates when inventory quantities change.
+
+### Grouped quantities
+
+Four pieces of cooked venison with different conditions share one slot. The number **4** beside its icon shows the total quantity.
+
+![Four cooked venison items grouped in one radial slot](docs/images/grouped-food.jpg)
+
+### Split and regroup
+
+Scroll over an empty slot to move one piece of venison into it. The original group now displays **3**, while the separate piece shows its own condition when hovered. Scroll to the empty choice to return that piece to the group.
+
+![Three pieces of cooked venison grouped and a separate piece at 55% condition](docs/images/split-food.jpg)
+
+### Reach more inventory items
+
+When the radial is full, scroll toward yourself to see types currently outside the menu first. In this example, the first scroll replaces the venison group with an available MRE. Other physical items remain available as you continue scrolling.
+
+| Before scrolling | After one scroll toward yourself |
+| --- | --- |
+| ![Full food radial before scrolling](docs/images/full-food-before.jpg) | ![MRE selected from the hidden alternatives](docs/images/hidden-food-choice.jpg) |
+
 ## How to use
 
 1. Hold **Space**, or your assigned radial menu key, and open **Food**, **Drink**, or **First Aid**.
-2. Hover over any filled slot and scroll in either direction to cycle through the eligible items for that category. Each slot scrolls independently, and several slots can show the same item type. The list wraps back to the starting item.
+2. Hover over a filled or empty slot and scroll in either direction. Items of the same type are grouped automatically, and individual physical items or available stack units can be moved from a group into separate slots.
 3. Keep holding the radial key and move your mouse to another slot to customize it. Your previous choice is kept as soon as you move on.
 4. Release the radial key to keep your selections, or left-click to save and use the item under the pointer through the game’s regular interaction.
 
-Food, Drink, and First Aid draw from their own game-provided inventory lists. Scroll through beverages and water in Drink. First Aid follows the game’s classification, which includes medicinal teas. Empty slots follow regular game behavior. Saved choices return to the same filled slots while the items are available. Survival preferences are stored per career under `UserData/SmartRadialMenu`.
+Food, Drink, and First Aid draw from their own game-provided inventory lists. Scroll through beverages and water in Drink. First Aid follows the game’s classification, which includes medicinal teas. Each physical item or stack unit belongs to at most one slot. Manually selected items keep their slots while available. Older type-only selections are restored within the available quantities. Survival preferences are stored per career under `UserData/SmartRadialMenu`.
 
 ## Installation
 

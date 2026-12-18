@@ -16,7 +16,7 @@ namespace SmartRadialMenu;
 
 public sealed class RadialMod : MelonMod
 {
-    internal const string Version = "1.0.2";
+    internal const string Version = "1.1.0";
     internal static RadialMod Instance { get; private set; }
     private RadialEditor editor;
 
@@ -64,6 +64,8 @@ internal static class RadialPatches
             (Method(arm, nameof(RadialMenuArm.DoAltClickAction)), Hook(nameof(AllowPlacement)), null, null),
             (Method(typeof(Inventory), nameof(Inventory.AddGear), typeof(GearItem), typeof(bool)),
                 null, Hook(nameof(InventoryChanged)), null),
+            (Method(typeof(Inventory), nameof(Inventory.RemoveUnits), typeof(GearItem), typeof(int)), null, Hook(nameof(InventoryChanged)), null),
+            (Method(arm, nameof(RadialMenuArm.UpdateStackLabel)), null, Hook(nameof(UpdateCount)), null),
             (Method(typeof(Inventory), nameof(Inventory.RemoveGear), typeof(GameObject), typeof(bool)),
                 null, Hook(nameof(InventoryChanged)), null)
         };
@@ -82,6 +84,7 @@ internal static class RadialPatches
     private static void EndBuild(Panel_ActionsRadial __instance) => RadialMod.Editor.EndBuild(__instance);
     private static void GearBuilt(Panel_ActionsRadial __instance, GearList __0, Il2CppSystem.Action __1) =>
         RadialMod.Editor.GearBuilt(__instance, __0, __1);
+    private static void UpdateCount(RadialMenuArm __instance) => RadialMod.Editor.UpdateCount(__instance);
     private static void InventoryChanged() => RadialMod.Editor.InventoryChanged();
     private static void HandleInput(Panel_ActionsRadial __instance) => RadialMod.Editor.HandleInput(__instance);
     private static void Close(Panel_ActionsRadial __instance) => RadialMod.Editor.Close(__instance);
@@ -93,8 +96,8 @@ internal sealed class RadialEditor
     private sealed class Edit
     {
         internal int Slot;
-        internal GearItem Original;
-        internal List<GearItem> Choices;
+        internal string OriginalPreference;
+        internal List<PhysicalItem> Choices;
         internal int Index;
     }
 
@@ -107,6 +110,14 @@ internal sealed class RadialEditor
     private Menu menu;
     private Il2CppSystem.Action actionForEmpty;
     private bool inventoryChanged;
+    private readonly string sessionId = Guid.NewGuid().ToString("N");
+    private readonly Dictionary<string, GearItem> physicalGear = new(StringComparer.Ordinal);
+    private List<PhysicalItem> physicalItems;
+    private SlotAssignment[] layout;
+    private string[] defaults;
+    private Dictionary<int, string> slotPreferences;
+    private Dictionary<int, string> rebuildingPreferences;
+    private Panel_ActionsRadial.RadialGearDelegate gearCallback;
     private Edit edit;
     private Vector3 lastPointer;
     private Panel_ActionsRadial blockedPanel;
@@ -145,37 +156,21 @@ internal sealed class RadialEditor
             actionForEmpty = noItems;
             if (!TryGetItemArms(instance, out var slots))
                 return;
-            var saved = preferences.Get(menu);
-            if (saved.Count == 0)
+            slotPreferences = rebuildingPreferences ?? SlotSelection.OpenPreferences(preferences.Get(menu));
+            defaults = new string[slots.Length - 1];
+            gearCallback = null;
+            for (int i = 0; i < defaults.Length; i++)
+            {
+                var item = EditableGear(slots[i]);
+                if (!item)
+                    continue;
+                defaults[i] = Key(item);
+                gearCallback ??= slots[i].m_GearCallback;
+            }
+            if (gearCallback == null)
                 return;
-
-            var candidates = GetCandidates(instance, menu, vanilla);
-            var keys = new string[slots.Length - 1];
-            var originals = new GearItem[keys.Length];
-            for (int i = 0; i < keys.Length; i++)
-            {
-                originals[i] = EditableGear(slots[i]);
-                keys[i] = originals[i] ? Key(originals[i]) : null;
-            }
-            var layout = SlotSelection.Restore(keys, saved, new HashSet<string>(candidates.Keys));
-            int changed = 0;
-            try
-            {
-                for (; changed < layout.Length; changed++)
-                {
-                    if (layout[changed] != keys[changed] && candidates.TryGetValue(layout[changed], out var item))
-                        SetItem(slots[changed], item);
-                }
-            }
-            catch
-            {
-                for (int i = 0; i <= changed && i < keys.Length; i++)
-                {
-                    if (originals[i] && slots[i].GetGearItem() != originals[i])
-                        SetItem(slots[i], originals[i]);
-                }
-                throw;
-            }
+            ReadPhysicalItems(vanilla);
+            ApplyLayout();
         }
         catch (Exception ex)
         {
@@ -191,7 +186,7 @@ internal sealed class RadialEditor
         try
         {
             float wheel = Input.mouseScrollDelta.y;
-            if (edit == null && wheel == 0 && !inventoryChanged)
+            if (edit == null && wheel == 0 && !inventoryChanged && !Input.GetMouseButtonDown(0))
                 return;
 
             if (!PanelActive(instance) || !Application.isFocused || GameManager.m_IsPaused
@@ -200,6 +195,9 @@ internal sealed class RadialEditor
                 Close(instance);
                 return;
             }
+
+            if (!inventoryChanged && layout != null && (wheel != 0 || Input.GetMouseButtonDown(0)))
+                inventoryChanged = PhysicalItemsChanged();
 
             if (inventoryChanged)
             {
@@ -210,21 +208,13 @@ internal sealed class RadialEditor
             }
 
             if (edit != null)
-            {
                 BlockPlacement(instance);
-                if (Input.GetMouseButtonDown(0) || InputManager.GetEscapePressed(instance)
-                    || !InputManager.GetRadialButtonHeldDown(instance))
-                {
-                    Finish(commit: true);
-                    return;
-                }
-            }
-            else if (Input.GetMouseButtonDown(0) || InputManager.GetEscapePressed(instance)
+            if (Input.GetMouseButtonDown(0) || InputManager.GetEscapePressed(instance)
                 || !InputManager.GetRadialButtonHeldDown(instance))
             {
+                Finish(commit: true);
                 return;
             }
-
             var pointer = Input.mousePosition;
             if (wheel == 0 && pointer == lastPointer)
                 return;
@@ -249,6 +239,7 @@ internal sealed class RadialEditor
     {
         var noItems = actionForEmpty;
         var category = menu;
+        rebuildingPreferences = slotPreferences;
         BeginBuild(instance, category);
         try
         {
@@ -262,6 +253,7 @@ internal sealed class RadialEditor
         }
         finally
         {
+            rebuildingPreferences = null;
             EndBuild(instance);
         }
     }
@@ -282,9 +274,7 @@ internal sealed class RadialEditor
         try
         {
             Finish(commit: true);
-            panel = null;
-            actionForEmpty = null;
-            inventoryChanged = false;
+            ResetOpenMenu();
         }
         catch (Exception ex)
         {
@@ -292,13 +282,24 @@ internal sealed class RadialEditor
         }
     }
 
+    private void ResetOpenMenu()
+    {
+        panel = null;
+        actionForEmpty = null;
+        inventoryChanged = false;
+        layout = null;
+        physicalItems = null;
+        physicalGear.Clear();
+        gearCallback = null;
+        defaults = null;
+        slotPreferences = null;
+    }
+
     internal void CheckClosed()
     {
-        if (edit == null)
-            return;
         if (panel && !PanelActive(panel))
             Close(panel);
-        else if (!panel)
+        else if (!panel && edit != null)
         {
             try { Finish(commit: true); }
             catch (Exception ex) { Disable(ex); }
@@ -311,8 +312,8 @@ internal sealed class RadialEditor
         if (panel)
             Close(panel);
         building = null;
-        panel = null;
         blockedPanel = null;
+        ResetOpenMenu();
         preferences.ClearTransient();
     }
 
@@ -321,25 +322,19 @@ internal sealed class RadialEditor
         if (!TryGetItemArms(panel, out var arms) || hover < 0 || hover >= arms.Length - 1
             || !arms[0] || !WithinRadialRim(arms[0].m_BG, pointer))
             return false;
-        var original = EditableGear(arms[hover]);
-        if (!original)
+        if (layout == null || gearCallback == null || !arms[hover] || arms[hover].IsBackButton())
             return false;
         if (edit?.Slot == hover)
             return true;
 
         Finish(commit: true);
-        var candidates = GetCandidates(panel, menu);
-        var originalKey = Key(original);
-        if (!candidates.ContainsKey(originalKey))
+        var choices = SlotSelection.Choices(hover, layout, physicalItems);
+        if (choices.Count < 2)
             return false;
-        var cycle = SlotSelection.GetCycle(originalKey, candidates.Keys);
-        if (cycle.Count < 2)
-            return false;
-
-        var choices = new List<GearItem>(cycle.Count) { original };
-        for (int i = 1; i < cycle.Count; i++)
-            choices.Add(candidates[cycle[i]]);
-        edit = new Edit { Slot = hover, Original = original, Choices = choices };
+        for (int slot = 0; slot < defaults.Length; slot++)
+            defaults[slot] = layout[slot]?.Item.Type;
+        slotPreferences.TryGetValue(hover, out string originalPreference);
+        edit = new Edit { Slot = hover, OriginalPreference = originalPreference, Choices = choices };
         BlockPlacement(panel);
         return true;
     }
@@ -375,25 +370,23 @@ internal sealed class RadialEditor
     private void Scroll(float wheel)
     {
         int direction = wheel > 0 ? 1 : -1;
-        int target = edit.Index;
         int steps = Mathf.Clamp(Mathf.RoundToInt(Mathf.Abs(wheel)), 1, edit.Choices.Count);
         for (int step = 0; step < steps; step++)
-        {
-            for (int i = 0; i < edit.Choices.Count; i++)
-            {
-                target = SlotSelection.Step(target, direction, edit.Choices.Count);
-                if (Available(edit.Choices[target]))
-                    break;
-            }
-        }
-        var choice = edit.Choices[target];
-        if (!Available(choice))
-        {
-            Finish(commit: false);
-            return;
-        }
-        SetItem(panel.m_RadialArms[edit.Slot], choice);
-        edit.Index = target;
+            edit.Index = SlotSelection.Step(edit.Index, direction, edit.Choices.Count);
+
+        if (edit.Index == 0)
+            RestoreOriginalPreference(edit);
+        else
+            slotPreferences[edit.Slot] = edit.Choices[edit.Index]?.Preference ?? string.Empty;
+        ApplyLayout();
+    }
+
+    private void RestoreOriginalPreference(Edit ended)
+    {
+        if (ended.OriginalPreference == null)
+            slotPreferences.Remove(ended.Slot);
+        else
+            slotPreferences[ended.Slot] = ended.OriginalPreference;
     }
 
     private void Finish(bool commit)
@@ -402,17 +395,13 @@ internal sealed class RadialEditor
         if (ended == null)
             return;
         edit = null;
-        var arm = panel && panel.IsEnabled() ? panel.m_RadialArms[ended.Slot] : null;
-        var selected = ended.Choices[ended.Index];
-        if (commit && ended.Index != 0 && Available(selected))
+        if (commit && ended.Index != 0)
+            preferences.Set(menu, ended.Slot, slotPreferences[ended.Slot]);
+        else if (!commit && panel && panel.IsEnabled())
         {
-            string key = Key(selected);
-            preferences.Set(menu, ended.Slot, key);
-            return;
+            RestoreOriginalPreference(ended);
+            ApplyLayout();
         }
-
-        if (arm && arm.m_GearCallback != null && arm.GetGearItem() != ended.Original && Available(ended.Original))
-            SetItem(arm, ended.Original);
     }
 
     private void BlockPlacement(Panel_ActionsRadial instance)
@@ -423,13 +412,17 @@ internal sealed class RadialEditor
 
     private void Disable(Exception ex)
     {
+        var failedPanel = panel;
         Ready = false;
         try { Finish(commit: false); }
         catch (Exception restoreError) { log.Warning($"Could not restore the radial slot: {restoreError.Message}"); }
-        panel = null;
+        ResetOpenMenu();
         building = null;
-        actionForEmpty = null;
-        inventoryChanged = false;
+        if (failedPanel && failedPanel.IsEnabled())
+        {
+            try { failedPanel.Enable(false, true); }
+            catch (Exception closeError) { log.Warning($"Could not close the affected radial menu: {closeError.Message}"); }
+        }
         log.Error($"Smart Radial Menu disabled for this session: {ex}");
     }
 
@@ -455,37 +448,84 @@ internal sealed class RadialEditor
         return Available(item) ? item : null;
     }
 
-    private static Dictionary<string, GearItem> GetCandidates(Panel_ActionsRadial instance, Menu menu, GearList vanilla = null)
+    private bool PhysicalItemsChanged()
     {
-        GearList source = vanilla ?? (menu switch
+        foreach (var item in physicalItems)
         {
-            Menu.Food => instance.GetFoodItemsInInventory(),
-            Menu.Drink => instance.GetDrinkItemsInInventory(),
-            _ => instance.GetFirstAidItemsInInventory()
-        });
-        var items = new Dictionary<string, GearItem>(StringComparer.Ordinal);
-        AddCandidates(items, source);
-        return items;
+            var gear = physicalGear[item.Identity];
+            if (!Available(gear) || Units(gear) != item.Units)
+                return true;
+        }
+        return false;
     }
 
-    private static void AddCandidates(Dictionary<string, GearItem> candidates, GearList items)
+    private void ReadPhysicalItems(GearList source)
     {
-        if (items == null)
-            return;
-        for (int i = 0; i < items.Count; i++)
+        physicalGear.Clear();
+        physicalItems = new List<PhysicalItem>();
+        for (int index = 0; index < source.Count; index++)
         {
-            var item = items[i];
-            if (Available(item))
-                candidates.TryAdd(Key(item), item);
+            var item = source[index];
+            if (!Available(item))
+                continue;
+            string guid = ObjectGuid.MaybeGetGuidFromGameObject(item.gameObject);
+            string identity = sessionId + ":" + item.GetInstanceID();
+            int units = Units(item);
+            if (units > 0 && physicalGear.TryAdd(identity, item))
+                physicalItems.Add(new PhysicalItem(Key(item), identity, units, string.IsNullOrEmpty(guid) ? identity : guid));
         }
     }
 
-    private static void SetItem(RadialMenuArm arm, GearItem item)
+    private void ApplyLayout()
     {
-        bool hover = arm.IsHoveredOver();
-        arm.SetRadialInfoGear(arm.m_GearCallback, item);
-        arm.SetHoverColor(hover);
+        var next = SlotSelection.Restore(defaults, slotPreferences, physicalItems);
+        var arms = panel.m_RadialArms;
+        layout = next;
+        int hovered = panel.MousePosToIndex();
+        // Clear displaced representatives before assigning new ones.
+        for (int slot = 0; slot < next.Length; slot++)
+        {
+            var arm = arms[slot];
+            var assignment = next[slot];
+            var item = assignment == null ? null : physicalGear[assignment.Item.Identity];
+            if (arm.GetGearItem() != item)
+                arm.SetEnabled(false);
+        }
+        for (int slot = 0; slot < next.Length; slot++)
+        {
+            var arm = arms[slot];
+            var assignment = next[slot];
+            if (assignment != null)
+            {
+                var item = physicalGear[assignment.Item.Identity];
+                if (arm.GetGearItem() != item || !arm.m_RadialArmEnabled)
+                {
+                    arm.SetRadialInfoGear(gearCallback, item);
+                    arm.SetEnabled(true);
+                }
+            }
+            arm.SetHoverColor(slot == hovered);
+            UpdateCount(arm);
+        }
     }
+
+    internal void UpdateCount(RadialMenuArm arm)
+    {
+        if (layout == null || !panel || !arm || arm.m_ActionsRadial != panel)
+            return;
+        var arms = panel.m_RadialArms;
+        for (int slot = 0; slot < layout.Length; slot++)
+        {
+            if (arms[slot] != arm)
+                continue;
+            var assignment = layout[slot];
+            if (assignment != null && arm.m_StackLabel)
+                arm.m_StackLabel.text = assignment.Count > 1 ? assignment.Count.ToString() : "";
+            return;
+        }
+    }
+
+    private static int Units(GearItem item) => item.m_StackableItem ? item.m_StackableItem.m_Units : 1;
 
     private static string Key(GearItem item) => Utils.SanitizePrefabName(item.name);
 

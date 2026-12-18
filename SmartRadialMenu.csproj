@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>SmartRadialMenu</AssemblyName>
-    <Version>1.0.2</Version>
+    <Version>1.1.0</Version>
     <FileVersion>$(Version).0</FileVersion>
     <AssemblyVersion>$(Version).0</AssemblyVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
@@ -14,7 +14,7 @@
   <ItemGroup>
     <Compile Include="src\*.cs" />
     <LoaderReference Include="MelonLoader;0Harmony;Il2CppInterop.Runtime" />
-    <GameReference Include="Assembly-CSharp;Il2Cppmscorlib;Il2CppTLD.IntBackedUnit;UnityEngine.CoreModule;UnityEngine.InputLegacyModule" />
+    <GameReference Include="Assembly-CSharp;Il2Cppmscorlib;Il2CppTLD.IntBackedUnit;Il2CppTLD.PDID;UnityEngine.CoreModule;UnityEngine.InputLegacyModule" />
     <Reference Include="@(LoaderReference->'$(GameDir)\MelonLoader\net6\%(Identity).dll')" Private="false" />
     <Reference Include="@(GameReference->'$(GameDir)\MelonLoader\Il2CppAssemblies\%(Identity).dll')" Private="false" />
   </ItemGroup>
