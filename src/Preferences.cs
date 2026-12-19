@@ -30,9 +30,11 @@ internal sealed class Preferences
         return slots;
     }
 
-    internal void Set(Menu menu, int slot, string choice)
+    internal void Set(Menu menu, int slot, string choice, SlotAssignment[] layout)
     {
-        SlotSelection.SetSavedPreference(Get(menu), slot, choice);
+        var saved = Get(menu);
+        SlotSelection.SetSavedPreference(saved, slot, choice);
+        SlotSelection.RememberGroups(saved, layout);
 
         string key = GetSaveKey();
         if (key == null)

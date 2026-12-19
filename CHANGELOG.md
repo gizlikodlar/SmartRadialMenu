@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Preserve the customized positions of automatic groups and manual selections when the radial reopens, including partially filled layouts.
+- Keep automatic refilling of temporarily cleared slots within available inventory quantities.
+
 ## 1.1.0
 
 - Group identical item types automatically, including items with different conditions, and show their quantity using the native radial count label.

@@ -18,7 +18,7 @@ Reach more of your food, drinks, and medical supplies from The Long Dark’s rad
 - Scroll over a filled or empty segment to move an available item into that slot. You can split a group across several slots when you have enough physical items.
 - Scroll toward yourself to browse item types that are not currently shown first, or scroll away from yourself to reach the empty choice first and return items to a group. Cleared slots are available for automatic grouping again when you reopen the radial.
 - Each physical item or stack unit belongs to one slot at a time, so the quantity shown matches the items allocated to that slot.
-- Manual selections stay in their chosen slots while the items are available. The radial updates when inventory quantities change.
+- Your customized layout is remembered, including the positions of automatically grouped items, even when fewer than eight slots can be filled. The radial updates when inventory quantities change.
 - Food, Drink, and First Aid use the game's own category lists and item icons. Left-clicking uses the selected item through the normal game interaction.
 
 ### Grouped quantities
@@ -41,7 +41,7 @@ Scroll away from yourself once over a filled slot to select the empty option. Th
 
 ![The separate venison slot has been cleared and its group shows four again](docs/images/regrouped-food.jpg)
 
-Clearing a slot is temporary. Release the radial key to close the menu, then open it again. Available inventory items automatically fill cleared slots whenever there are eligible items to display. The grouped count and other manual selections are preserved within the available quantities.
+Clearing a slot is temporary. Release the radial key to close the menu, then open it again. Available inventory items automatically fill cleared slots whenever there are eligible items to display. The positions of existing groups and manually selected items are preserved within the available quantities. If there are too few items to fill every slot, your previous arrangement stays in place.
 
 ### Reach more inventory items
 
@@ -56,7 +56,7 @@ When the radial is full, scroll toward yourself to see types currently outside t
 1. Hold **Space**, or your assigned radial menu key, and open **Food**, **Drink**, or **First Aid**.
 2. Hover over a filled or empty slot and scroll in either direction. Items of the same type are grouped automatically, and individual physical items or available stack units can be moved from a group into separate slots.
 3. Keep holding the radial key and move your mouse to another slot to customize it. Your previous choice is kept as soon as you move on.
-4. Release the radial key to keep your item selections, or left-click to save and use the selected item through the normal game interaction. Temporarily cleared slots are populated again where possible on the next opening.
+4. Release the radial key to keep your layout, or left-click to save it and use the selected item through the normal game interaction. Temporarily cleared slots are populated again where possible on the next opening.
 
 Food, Drink, and First Aid draw from their own game-provided inventory lists. Scroll through beverages and water in Drink. First Aid follows the game’s classification, which includes medicinal teas. Scroll only while the pointer is on a valid item segment. The center and outside of the wheel leave slots unchanged. Older type-only selections are restored within the available quantities. Survival preferences are stored per career under `UserData/SmartRadialMenu`.
 

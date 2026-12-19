@@ -49,8 +49,21 @@ internal static class SlotSelection
             preferences[slot] = choice;
     }
 
+    // Negative keys store automatic group positions separately from manual item selections.
+    // Earlier versions ignore these keys, so existing preference files remain compatible.
+    internal static void RememberGroups(Dictionary<int, string> preferences, SlotAssignment[] layout)
+    {
+        for (int slot = 0; slot < layout.Length; slot++)
+        {
+            var assignment = layout[slot];
+            string type = assignment != null && (!assignment.Manual || assignment.Count > 1)
+                ? assignment.Item.Type : null;
+            SetSavedPreference(preferences, ~slot, type);
+        }
+    }
+
     internal static SlotAssignment[] Restore(string[] defaults, IReadOnlyDictionary<int, string> preferences,
-        IReadOnlyList<PhysicalItem> items)
+        IReadOnlyList<PhysicalItem> items, bool restoreGroups = false)
     {
         var result = new SlotAssignment[defaults.Length];
         var emptySlots = new HashSet<int>();
@@ -66,6 +79,16 @@ internal static class SlotSelection
         ReservePreferences(result, preferences, items, remaining, exact: false);
         // Keep native group positions where possible. Each remaining type gets one automatic group.
         var grouped = new HashSet<string>(StringComparer.Ordinal);
+        if (restoreGroups)
+        {
+            for (int slot = 0; slot < result.Length; slot++)
+            {
+                if (emptySlots.Contains(slot) || !preferences.TryGetValue(~slot, out string type)
+                    || grouped.Contains(type) || result[slot] != null && result[slot].Item.Type != type)
+                    continue;
+                Group(result, slot, type, items, remaining, grouped);
+            }
+        }
         for (int slot = 0; slot < result.Length; slot++)
         {
             if (result[slot] == null && !emptySlots.Contains(slot) && defaults[slot] != null && !grouped.Contains(defaults[slot]))

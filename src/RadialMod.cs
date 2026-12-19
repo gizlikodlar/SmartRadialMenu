@@ -16,7 +16,7 @@ namespace SmartRadialMenu;
 
 public sealed class RadialMod : MelonMod
 {
-    internal const string Version = "1.1.0";
+    internal const string Version = "1.1.1";
     internal static RadialMod Instance { get; private set; }
     private RadialEditor editor;
 
@@ -170,7 +170,7 @@ internal sealed class RadialEditor
             if (gearCallback == null)
                 return;
             ReadPhysicalItems(vanilla);
-            ApplyLayout();
+            ApplyLayout(restoreGroups: true);
         }
         catch (Exception ex)
         {
@@ -240,6 +240,8 @@ internal sealed class RadialEditor
         var noItems = actionForEmpty;
         var category = menu;
         rebuildingPreferences = slotPreferences;
+        if (layout != null)
+            SlotSelection.RememberGroups(rebuildingPreferences, layout);
         BeginBuild(instance, category);
         try
         {
@@ -396,7 +398,7 @@ internal sealed class RadialEditor
             return;
         edit = null;
         if (commit && ended.Index != 0)
-            preferences.Set(menu, ended.Slot, slotPreferences[ended.Slot]);
+            preferences.Set(menu, ended.Slot, slotPreferences[ended.Slot], layout);
         else if (!commit && panel && panel.IsEnabled())
         {
             RestoreOriginalPreference(ended);
@@ -476,9 +478,9 @@ internal sealed class RadialEditor
         }
     }
 
-    private void ApplyLayout()
+    private void ApplyLayout(bool restoreGroups = false)
     {
-        var next = SlotSelection.Restore(defaults, slotPreferences, physicalItems);
+        var next = SlotSelection.Restore(defaults, slotPreferences, physicalItems, restoreGroups);
         var arms = panel.m_RadialArms;
         layout = next;
         int hovered = panel.MousePosToIndex();
