@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Group hot and cold items separately in Food, Drink, and First Aid using the game's own hot status.
+- Regroup cooled items when the radial reopens while keeping manual selections tied to the physical item.
+
 ## 1.1.1
 
 - Preserve the customized positions of automatic groups and manual selections when the radial reopens, including partially filled layouts.

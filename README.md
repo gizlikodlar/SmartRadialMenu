@@ -14,12 +14,18 @@ Reach more of your food, drinks, and medical supplies from The Long Dark’s rad
 
 ## Automatic grouping and manual slots
 
-- Items of the same type share one radial slot by default, even when their conditions differ. The existing count label shows the number of items or stack units in that slot.
+- Items of the same type and heat status share one radial slot by default, even when their conditions differ. The existing count label shows the number of items or stack units in that slot.
 - Scroll over a filled or empty segment to move an available item into that slot. You can split a group across several slots when you have enough physical items.
 - Scroll toward yourself to browse item types that are not currently shown first, or scroll away from yourself to reach the empty choice first and return items to a group. Cleared slots are available for automatic grouping again when you reopen the radial.
 - Each physical item or stack unit belongs to one slot at a time, so the quantity shown matches the items allocated to that slot.
 - Your customized layout is remembered, including the positions of automatically grouped items, even when fewer than eight slots can be filled. The radial updates when inventory quantities change.
 - Food, Drink, and First Aid use the game's own category lists and item icons. Left-clicking uses the selected item through the normal game interaction.
+
+### Hot and cold items
+
+Keep a hot drink within reach when you want the warming bonus. If you carry one hot coffee and one cold coffee, each gets its own slot when space is available. The same rule applies to heated food and medicinal teas in **Food**, **Drink**, and **First Aid**.
+
+The mod uses the game’s own hot status. When the coffee cools, reopen the radial to see both cups grouped together with a count of **2**. Manually separated items keep their assigned slots. Items that cannot be heated still group as usual.
 
 ### Grouped quantities
 
@@ -54,7 +60,7 @@ When the radial is full, scroll toward yourself to see types currently outside t
 ## How to use
 
 1. Hold **Space**, or your assigned radial menu key, and open **Food**, **Drink**, or **First Aid**.
-2. Hover over a filled or empty slot and scroll in either direction. Items of the same type are grouped automatically, and individual physical items or available stack units can be moved from a group into separate slots.
+2. Hover over a filled or empty slot and scroll in either direction. Hot and cold items are grouped separately, and individual physical items or available stack units can be moved from a group into separate slots.
 3. Keep holding the radial key and move your mouse to another slot to customize it. Your previous choice is kept as soon as you move on.
 4. Release the radial key to keep your layout, or left-click to save it and use the selected item through the normal game interaction. Temporarily cleared slots are populated again where possible on the next opening.
 

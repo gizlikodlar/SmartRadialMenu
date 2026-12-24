@@ -9,15 +9,20 @@ internal sealed class PhysicalItem
     internal readonly string Type;
     internal readonly string Identity;
     internal readonly int Units;
+    internal readonly bool IsHot;
     internal readonly string Preference;
 
-    internal PhysicalItem(string type, string identity, int units, string persistentIdentity = null)
+    internal PhysicalItem(string type, string identity, int units, string persistentIdentity = null, bool isHot = false)
     {
-        Type = type;
+        Type = GroupKey(type, isHot);
+        IsHot = isHot;
         Identity = identity;
         Units = units;
+        // A manual selection follows the same physical item as it cools.
         Preference = type + "|" + (persistentIdentity ?? identity);
     }
+
+    internal static string GroupKey(string type, bool isHot) => isHot ? type + ":hot" : type;
 }
 
 internal sealed class SlotAssignment

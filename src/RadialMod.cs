@@ -16,7 +16,7 @@ namespace SmartRadialMenu;
 
 public sealed class RadialMod : MelonMod
 {
-    internal const string Version = "1.1.1";
+    internal const string Version = "1.2.0";
     internal static RadialMod Instance { get; private set; }
     private RadialEditor editor;
 
@@ -164,7 +164,7 @@ internal sealed class RadialEditor
                 var item = EditableGear(slots[i]);
                 if (!item)
                     continue;
-                defaults[i] = Key(item);
+                defaults[i] = PhysicalItem.GroupKey(Key(item), IsHot(item));
                 gearCallback ??= slots[i].m_GearCallback;
             }
             if (gearCallback == null)
@@ -455,7 +455,7 @@ internal sealed class RadialEditor
         foreach (var item in physicalItems)
         {
             var gear = physicalGear[item.Identity];
-            if (!Available(gear) || Units(gear) != item.Units)
+            if (!Available(gear) || Units(gear) != item.Units || IsHot(gear) != item.IsHot)
                 return true;
         }
         return false;
@@ -474,7 +474,8 @@ internal sealed class RadialEditor
             string identity = sessionId + ":" + item.GetInstanceID();
             int units = Units(item);
             if (units > 0 && physicalGear.TryAdd(identity, item))
-                physicalItems.Add(new PhysicalItem(Key(item), identity, units, string.IsNullOrEmpty(guid) ? identity : guid));
+                physicalItems.Add(new PhysicalItem(Key(item), identity, units,
+                    string.IsNullOrEmpty(guid) ? identity : guid, IsHot(item)));
         }
     }
 
@@ -528,6 +529,12 @@ internal sealed class RadialEditor
     }
 
     private static int Units(GearItem item) => item.m_StackableItem ? item.m_StackableItem.m_Units : 1;
+
+    private static bool IsHot(GearItem item)
+    {
+        var food = item.m_FoodItem;
+        return food && food.IsHot();
+    }
 
     private static string Key(GearItem item) => Utils.SanitizePrefabName(item.name);
 
